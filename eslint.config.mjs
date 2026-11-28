@@ -1,25 +1,32 @@
 import { resolve } from "node:path";
-import stylistic from "@stylistic/eslint-plugin";
-import parserTs from "@typescript-eslint/parser";
-import tsPlugin from "@typescript-eslint/eslint-plugin";
-import importPlugin from "eslint-plugin-import";
-import { includeIgnoreFile } from "@eslint/compat";
+import { defineConfig, includeIgnoreFile } from "eslint/config";
+import tslint from "typescript-eslint";
+import stylisticPlugin from "@stylistic/eslint-plugin";
+import importPlugin from "eslint-plugin-import-x";
 
-export default [
+export default defineConfig([
   includeIgnoreFile(resolve(".gitignore")),
   {
     files: ["**/*.js", "**/*.mjs", "**/*.ts"],
     plugins: {
-      "@stylistic": stylistic,
-      "@typescript-eslint": tsPlugin,
+      "@stylistic": stylisticPlugin,
+      "@typescript-eslint": tslint.plugin,
       "import": importPlugin
     },
     languageOptions: {
-      parser: parserTs
+      parser: tslint.parser
     },
     rules: {
-      "camelcase": ["error"],
-      "no-console": ["error", { allow: ["info", "warn"] }],
+      "camelcase": "off",
+      "no-console": ["error", { allow: ["info", "warn", "error"] }],
+      "sort-imports": ["error", { ignoreDeclarationSort: true }],
+      "import/first": "error",
+      "import/no-duplicates": "error",
+      "import/no-mutable-exports": "error",
+      "import/no-named-default": "error",
+      "import/no-self-import": "error",
+      "import/order": "error",
+      "import/newline-after-import": ["error", { count: 1 }],
       "@stylistic/indent": ["error", 2, { SwitchCase: 1 }],
       "@stylistic/linebreak-style": ["error", process.platform === "win32" ? "windows" : "unix"],
       "@stylistic/quotes": ["error", "double"],
@@ -34,29 +41,28 @@ export default [
       "@stylistic/no-multi-spaces": "error",
       "@stylistic/space-before-blocks": "error",
       "@stylistic/no-trailing-spaces": "error",
-      "@stylistic/array-bracket-spacing": ["error", "never"],
       "@stylistic/block-spacing": ["error", "always"],
       "@stylistic/comma-spacing": ["error", { after: true, before: false }],
       "@stylistic/comma-style": ["error", "last"],
       "@stylistic/key-spacing": ["error", { afterColon: true, beforeColon: false }],
       "@stylistic/keyword-spacing": ["error", { after: true, before: true }],
       "@stylistic/object-curly-newline": "off",
-      "@stylistic/object-curly-spacing": ["error", "always"],
-      "@stylistic/object-property-newline": ["error", { allowAllPropertiesOnSameLine: true }],
       "@stylistic/one-component-per-file": "off",
       "@stylistic/require-default-prop": "off",
       "@stylistic/space-in-parens": ["error", "never"],
-      "@stylistic/template-curly-spacing": "error",
+      "@stylistic/no-multiple-empty-lines": ["error", { max: 1 }],
       "@stylistic/quote-props": ["error", "consistent-as-needed"],
-      "sort-imports": ["error", { ignoreDeclarationSort: true }],
-      "import/first": "error",
-      "import/no-duplicates": "error",
-      "import/no-mutable-exports": "error",
-      "import/no-named-default": "error",
-      "import/no-self-import": "error",
-      "import/order": "error",
-      "import/newline-after-import": ["error", { count: 1 }],
+      "@stylistic/arrow-parens": ["error", "as-needed", { requireForBlockBody: true }],
+      "@stylistic/list-style": ["error", {
+        singleLine: { spacing: "never" },
+        overrides: {
+          "{}": { singleLine: { spacing: "always" } },
+          "()": "off",
+          "<>": "off"
+        }
+      }],
+      "@typescript-eslint/no-explicit-any": "off",
       "@typescript-eslint/consistent-type-imports": "error"
     }
   }
-];
+]);

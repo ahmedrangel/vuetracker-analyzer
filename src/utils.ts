@@ -23,7 +23,6 @@ export function parsePatterns (patterns: string | string[] | { main: string | st
     };
   }
 
-
   Object.keys(patterns).forEach((key) => {
     parsed[key] = [];
     asArray(patterns[key as keyof typeof patterns]).forEach((pattern) => {

@@ -3,7 +3,6 @@
     "target": "ESNext",
     "module": "Preserve",
     "resolveJsonModule": true,
-    "allowSyntheticDefaultImports": true,
     "skipLibCheck": true,
     "allowJs": true,
     "checkJs": true,

@@ -87,3 +87,5 @@ screenshots/*.jpg
 .vscode-test
 
 .DS_Store
+
+.github/modernize/.runtime/agent-hooks

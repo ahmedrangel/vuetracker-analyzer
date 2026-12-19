@@ -1,64 +1,45 @@
-import { URL } from "node:url";
-import puppeteer, { type Browser, type ConnectOptions, type HTTPResponse } from "puppeteer";
+import { parseURL } from "ufo";
+import { type Response } from "playwright";
 import tldParser from "tld-extract";
 import { consola } from "consola";
 import pkg from "../package.json" with { type: "json" };
-import { ERROR_CODES, isCrawlable, puppeteerArgs, puppeteerViewport } from "./utils";
+import { BrowserManager } from "./browser";
+import { ERROR_CODES, chromiumViewport, isCrawlable } from "./utils";
 import { getFramework, getNuxtMeta, getNuxtModules, getPlugins, getServer, getUI, getVueMeta, hasVue } from "./tools";
-import type { SiteInfo } from "./types";
+import type { AnalyzeOptions, SiteInfo } from "./types";
 
-let browser: Browser | null = null;
-
-const puppeteerDefaultArgs = {
-  args: puppeteerArgs,
-  defaultViewport: puppeteerViewport,
-  ignoreHTTPSErrors: true
-};
-
-export async function analyze (originalUrl: string, options: { browserWSEndpoint?: ConnectOptions["browserWSEndpoint"], userAgent?: string, executablePath?: string } = {}) {
+export async function analyze (originalUrl: string, options: AnalyzeOptions = {}) {
   // Parse url
-  let url;
-  try {
-    url = new URL(originalUrl);
-  }
-  catch (e) {
+  const url = parseURL(originalUrl);
+  if (!url.protocol || !url.host) {
     const error = new Error(`Invalid URL ${originalUrl}`, {
       cause: { code: ERROR_CODES.INVALID_URL }
     });
     throw error;
   }
-  // Start browser if not launched
-  if (!browser) {
-    if (options.browserWSEndpoint) {
-      browser = await puppeteer.connect({
-        browserWSEndpoint: options.browserWSEndpoint,
-        ...puppeteerDefaultArgs
-      });
-    }
-    else {
-      browser = await puppeteer.launch({
-        ...options.executablePath && { executablePath: options.executablePath },
-        ...puppeteerDefaultArgs
-      });
-    }
-    browser.on("disconnected", () => {
-      browser = null;
-    });
-  }
 
-  originalUrl = url.protocol + "//" + url.hostname + (url.port ? `:${url.port}` : "") + url.pathname;
+  const browser = await BrowserManager.get(options);
+
+  originalUrl = `${url.protocol}//${url.host}${url.pathname}`;
   let domain;
-  if (url.hostname === "localhost" || url.hostname.match(/^((2((5[0-5])|([0-4]\d)))|([0-1]?\d{1,2}))(\.((2((5[0-5])|([0-4]\d)))|([0-1]?\d{1,2}))){3}$/)) {
-    domain = url.hostname;
+  if (url.host === "localhost" || url.host.match(/^((2((5[0-5])|([0-4]\d)))|([0-1]?\d{1,2}))(\.((2((5[0-5])|([0-4]\d)))|([0-1]?\d{1,2}))){3}$/)) {
+    domain = url.host;
   }
   else {
-    domain = tldParser(url.origin).domain;
+    domain = tldParser(originalUrl).domain;
   }
 
-  const page = await browser.newPage();
+  const page = await browser.newPage({
+    deviceScaleFactor: chromiumViewport.deviceScaleFactor,
+    hasTouch: chromiumViewport.hasTouch,
+    ignoreHTTPSErrors: true,
+    isMobile: chromiumViewport.isMobile,
+    userAgent: options.userAgent || `VueTracker/${pkg.version}`,
+    viewport: { width: chromiumViewport.width, height: chromiumViewport.height }
+  });
   const infos: SiteInfo = {
     url: originalUrl,
-    hostname: url.hostname,
+    hostname: url.host,
     domain: domain,
     meta: {
       language: "",
@@ -79,40 +60,28 @@ export async function analyze (originalUrl: string, options: { browserWSEndpoint
     server: null // cloudflare | vercel | netlify | deno | apache
   };
   try {
-    await page.setCacheEnabled(false); // disable cache for avoiding 304
-    await page.setUserAgent(options?.userAgent || `VueTracker/${pkg.version}`);
-    await page.setViewport({
-      width: 1024, // 1024 because sometimes vue is not detected when width is too small
-      height: 100, // 100 for better performance
-      deviceScaleFactor: 1
+    await Promise.all([
+      page.addInitScript(() => {
+        Object.defineProperty(navigator, "webdriver", {
+          get: () => false
+        });
+        Object.defineProperty(navigator, "plugins", {
+          get: () => [1, 2, 3, 4, 5]
+        });
+      }),
+      page.context().addCookies([{
+        name: "gtm_cookie_consent",
+        value: "functional:1|analytics:1|customization:1|advertising:1",
+        domain: url.host,
+        path: "/"
+      }])
+    ]);
+    let response: Response | null;
+    consola.info(`Analyzing ${originalUrl}`);
+    response = await page.goto(originalUrl, {
+      waitUntil: "domcontentloaded",
+      timeout: 20000
     });
-    await page.evaluateOnNewDocument(() => {
-      Object.defineProperty(navigator, "webdriver", {
-        get: () => false
-      });
-      Object.defineProperty(navigator, "plugins", {
-        get: () => [1, 2, 3, 4, 5]
-      });
-    });
-    await page.browserContext().setCookie({
-      name: "gtm_cookie_consent",
-      value: "functional:1|analytics:1|customization:1|advertising:1",
-      domain: url.hostname
-    });
-    // https://github.com/puppeteer/puppeteer/blob/v2.1.0/docs/api.md#pagegotourl-options
-    let response: HTTPResponse | null;
-    try {
-      consola.info(`Analyzing ${originalUrl}`);
-      response = await page.goto(originalUrl, {
-        waitUntil: "networkidle0",
-        timeout: 20000
-      });
-    }
-    catch (err) {
-      response = await page.goto(originalUrl, {
-        waitUntil: "domcontentloaded"
-      });
-    }
 
     if (!response?.ok()) {
       const error = new Error(`Website responded with ${response?.status()} status code`, {
@@ -129,15 +98,14 @@ export async function analyze (originalUrl: string, options: { browserWSEndpoint
       });
       throw error;
     }
-    // Get page scripts urls
-    const pageScripts = await page.evaluateHandle(() => Array.from(document.getElementsByTagName("script")).map(({ src }) => src));
+
+    const [pageScripts, originalHtml, html] = await Promise.all([
+      page.evaluateHandle(() => Array.from(document.getElementsByTagName("script")).map(({ src }) => src)),
+      response.text(),
+      page.content()
+    ]);
+
     const scripts = (await pageScripts.jsonValue()).filter(script => script);
-
-    // Original HTML sent back
-    const originalHtml = await response.text();
-
-    // Get page html
-    const html = await page.content();
 
     // Use for detection
     const context = { originalHtml, html, scripts, page, headers };
@@ -155,21 +123,33 @@ export async function analyze (originalUrl: string, options: { browserWSEndpoint
       infos.hostname = new URL(currentUrl).hostname;
       infos.domain = tldParser(currentUrl).domain;
     }
-    infos.meta.title = await page.title();
-    infos.meta.description = await page.$eval("head > meta:is([property=\"description\"], [name=\"description\"])", element => element.content).catch(() => null);
-    infos.meta.siteName = await page.$eval("head > meta:is([property=\"og:site_name\"], [name=\"og:site_name\"])", element => element.content).catch(() => null);
-
-    infos.meta.icons = await page.$$eval("head > link:is([rel=\"icon\"], [rel=\"shortcut icon\"])", elements => elements.map(element => ({
-      url: element.href,
-      sizes: element.sizes?.value || null
-    }))?.filter((icon, index, self) => (
-      index === self.findIndex(i => i.url === icon.url)
-    ))?.sort((a, b) => (Number(b.sizes?.split("x")[0]) || 0) - (Number(a.sizes?.split("x")[0]) || 0))).catch(() => []);
-
-    infos.meta.ogImage = await page.$eval("head > meta:is([property=\"og:image\"], [name=\"og:image\"])", element => element.content).catch(() => null);
+    const vueVersionDetector = "window?.Vue?.version || [...document.querySelectorAll(\"*\")].map((el) => el?.__vue__?.$root?.constructor?.version || el?.__vue__?.$root?.$options?._base?.version || el?.__vue_app__?.version).filter(Boolean)?.[0]";
+    const [title, description, siteName, icons, ogImage, rtaLabel, version, vueMeta, framework, plugins, ui, server] = await Promise.all([
+      page.title(),
+      page.$eval("head > meta:is([property=\"description\"], [name=\"description\"])", (element: HTMLMetaElement) => element.content).catch(() => null),
+      page.$eval("head > meta:is([property=\"og:site_name\"], [name=\"og:site_name\"])", (element: HTMLMetaElement) => element.content).catch(() => null),
+      page.$$eval("head > link:is([rel=\"icon\"], [rel=\"shortcut icon\"])", (elements: HTMLLinkElement[]) => elements.map(element => ({
+        url: element.href,
+        sizes: element.sizes?.value || null
+      }))?.filter((icon, index, self) => (
+        index === self.findIndex(i => i.url === icon.url)
+      ))?.sort((a, b) => (Number(b.sizes?.split("x")[0]) || 0) - (Number(a.sizes?.split("x")[0]) || 0))).catch(() => []),
+      page.$eval("head > meta:is([property=\"og:image\"], [name=\"og:image\"])", (element: HTMLMetaElement) => element.content).catch(() => null),
+      page.$eval("head > meta[name=\"rating\"]", (element: HTMLMetaElement) => element.content).catch(() => null),
+      page.waitForFunction(vueVersionDetector, null, { timeout: 20000 }).then(async handle => await handle.jsonValue() as string),
+      getVueMeta(context),
+      getFramework(context),
+      getPlugins(context),
+      getUI(context),
+      getServer(context)
+    ]);
+    infos.meta.title = title;
+    infos.meta.description = description;
+    infos.meta.siteName = siteName;
+    infos.meta.icons = icons;
+    infos.meta.ogImage = ogImage;
 
     // Is adult website?
-    const rtaLabel = await page.$eval("head > meta[name=\"rating\"]", element => element.content).catch(() => null);
     if (rtaLabel && ["adult", "RTA-5042-1996-1400-1577-RTA"].includes(rtaLabel?.trim())) {
       infos.meta.isAdultContent = true;
     }
@@ -180,22 +160,13 @@ export async function analyze (originalUrl: string, options: { browserWSEndpoint
       infos.meta.language = matches[1].split("-")[0];
     }
 
-    // Get Vue version
-    if (contextHasVue) {
-      const vueVersionDetector = "window?.Vue?.version || [...document.querySelectorAll(\"*\")].map((el) => el?.__vue__?.$root?.constructor?.version || el?.__vue__?.$root?.$options?._base?.version || el?.__vue_app__?.version).filter(Boolean)?.[0]";
-      const fn = await page.waitForFunction(vueVersionDetector, { timeout: 20000 });
-      const version = await fn.jsonValue() as string;
-      if (version) infos.vueVersion = version;
-    }
-
-    // Get Vue metas
-    const { ssr } = await getVueMeta(context);
-    infos.hasSSR = ssr;
-
-    // Get Vue ecosystem infos
-    infos.framework = await getFramework(context);
-    infos.plugins = (await getPlugins(context))?.sort((a, b) => a.name.localeCompare(b.name));
-    infos.ui = await getUI(context);
+    // Get Vue version and ecosystem infos
+    if (version) infos.vueVersion = version;
+    infos.hasSSR = vueMeta.ssr;
+    infos.framework = framework;
+    infos.plugins = plugins?.sort((a, b) => a.name.localeCompare(b.name));
+    infos.ui = ui;
+    infos.server = server;
 
     // Get Nuxt modules if using Nuxt
     if (infos.framework && infos.framework.slug === "nuxtjs") {
@@ -219,8 +190,6 @@ export async function analyze (originalUrl: string, options: { browserWSEndpoint
       }
     }
 
-    infos.server = await getServer(context);
-
     await page.close();
     consola.success(`Done analyzing ${originalUrl}`);
     return infos;
@@ -232,7 +201,5 @@ export async function analyze (originalUrl: string, options: { browserWSEndpoint
 }
 
 export async function close () {
-  if (browser) {
-    await browser.close();
-  }
+  await BrowserManager.close();
 }

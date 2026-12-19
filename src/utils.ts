@@ -65,7 +65,7 @@ export async function isCrawlable (htmlHeaders: Record<string, string>) {
 }
 
 // From https://github.com/alixaxel/chrome-aws-lambda/blob/master/source/index.js#L83
-export const puppeteerArgs = [
+export const chromiumArgs = [
   "--autoplay-policy=user-gesture-required",
   "--disable-background-networking",
   "--disable-background-timer-throttling",
@@ -105,11 +105,10 @@ export const puppeteerArgs = [
   "--headless",
   "--disable-gpu"
 ];
-export const puppeteerViewport = {
+export const chromiumViewport = {
   deviceScaleFactor: 1,
   hasTouch: false,
   height: 100,
-  isLandscape: true,
   isMobile: false,
   width: 1024
 };

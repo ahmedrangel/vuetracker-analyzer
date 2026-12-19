@@ -6,9 +6,9 @@ Install dependencies
 pnpm i
 ```
 
-Install puppeter browser
+Install the Playwright Chromium browser
 ```bash
-npx puppeteer browsers install chrome
+pnpm exec playwright install chromium
 ```
 
 Start dev

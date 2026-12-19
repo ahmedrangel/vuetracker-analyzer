@@ -1,4 +1,4 @@
-import type { Page } from "puppeteer";
+import type { Page } from "playwright";
 
 export interface SiteIcons {
   url: string;
@@ -78,4 +78,10 @@ export interface VueMeta {
     originalHtml?: string;
     html?: string[];
   };
+}
+
+export interface AnalyzeOptions {
+  browserWSEndpoint?: string;
+  executablePath?: string;
+  userAgent?: string;
 }

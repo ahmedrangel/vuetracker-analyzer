@@ -1,6 +1,26 @@
 # Changelog
 
 
+## v0.4.0
+
+[compare changes](https://github.com/ahmedrangel/vuetracker-analyzer/compare/v0.3.22...v0.4.0)
+
+### 💅 Refactors
+
+- **browser:** ⚠️  Migrate to Playwright ([938fb40](https://github.com/ahmedrangel/vuetracker-analyzer/commit/938fb40))
+
+### 🏡 Chore
+
+- Update dependencies and ESLint config ([e92cdc6](https://github.com/ahmedrangel/vuetracker-analyzer/commit/e92cdc6))
+
+#### ⚠️ Breaking Changes
+
+- **browser:** ⚠️  Migrate to Playwright ([938fb40](https://github.com/ahmedrangel/vuetracker-analyzer/commit/938fb40))
+
+### ❤️ Contributors
+
+- Ahmed Rangel ([@ahmedrangel](https://github.com/ahmedrangel))
+
 ## v0.3.22
 
 [compare changes](https://github.com/ahmedrangel/vuetracker-analyzer/compare/v0.3.21...v0.3.22)

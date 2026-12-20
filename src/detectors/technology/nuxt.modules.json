@@ -279,7 +279,7 @@
       "js": [
         "window?.$nuxt?.$options?.context?.app?.$prismic",
         "(window?.__NUXT__?.config?.public && window?.__NUXT__?.config?.public?.['@nuxtjs/prismic'])",
-        "(window?.useNuxtApp()?.payload?.config?.public && window?.useNuxtApp()?.payload?.config?.public?.['@nuxtjs/prismic'])",
+        "(window?.useNuxtApp?.()?.payload?.config?.public && window?.useNuxtApp?.()?.payload?.config?.public?.['@nuxtjs/prismic'])",
         "window?.__unctx__?.get('nuxt-app')?.use()?.$prismic"
       ]
     }
@@ -295,7 +295,7 @@
       "js": [
         "window?.$nuxt?.$options?.context?.app?.$storyapi",
         "window?.__NUXT__?.config?.public?.storyblok",
-        "window?.useNuxtApp()?.payload?.config?.public?.storyblok"
+        "window?.useNuxtApp?.()?.payload?.config?.public?.storyblok"
       ]
     }
   },
@@ -310,7 +310,7 @@
       "js": [
         "window?.$nuxt?.$options?.context?.app?.$sanity",
         "window?.__NUXT__?.config?.public?.sanity",
-        "window?.useNuxtApp()?.payload?.config?.public?.sanity",
+        "window?.useNuxtApp?.()?.payload?.config?.public?.sanity",
         "window?.__unctx__?.get('nuxt-app')?.use()?.$sanity"
       ]
     }
@@ -326,7 +326,7 @@
       "js": [
         "window?.$nuxt?.$options?.context?.app?.$content",
         "window?.__NUXT__?.config?.public?.content",
-        "window?.useNuxtApp()?.payload?.config?.public?.content"
+        "window?.useNuxtApp?.()?.payload?.config?.public?.content"
       ]
     }
   },
@@ -342,7 +342,7 @@
         "window?.$nuxt?.$options?.context?.app?.$colorMode",
         "window?.$nuxt?.$colorMode",
         "(window?.__NUXT__?.state && window?.__NUXT__?.state?.['color-mode'])",
-        "(window?.useNuxtApp()?.payload?.state && window?.useNuxtApp()?.payload?.state?.['color-mode'])",
+        "(window?.useNuxtApp?.()?.payload?.state && window?.useNuxtApp?.()?.payload?.state?.['color-mode'])",
         "window?.__NUXT_COLOR_MODE__",
         "window?.__unctx__?.get('nuxt-app')?.use()?.$colorMode"
       ]
@@ -370,7 +370,7 @@
       "js": [
         "window?.$nuxt?.$options?.context?.app?.$strapi",
         "window?.__NUXT__?.config?.public?.strapi",
-        "window?.useNuxtApp()?.payload?.config?.public?.strapi"
+        "window?.useNuxtApp?.()?.payload?.config?.public?.strapi"
       ]
     }
   },
@@ -385,7 +385,7 @@
       "js": [
         "window?.$nuxt?.$supabase",
         "window?.__NUXT__?.config?.public?.supabase",
-        "window?.useNuxtApp()?.payload?.config?.public?.supabase",
+        "window?.useNuxtApp?.()?.payload?.config?.public?.supabase",
         "window?.__unctx__?.get('nuxt-app')?.use()?.$supabase"
       ]
     }
@@ -424,7 +424,7 @@
       "js": [
         "window?.$nuxt?.$img",
         "window?.__NUXT__?.config?.public?.image",
-        "window?.useNuxtApp()?.payload?.config?.public?.image",
+        "window?.useNuxtApp?.()?.payload?.config?.public?.image",
         "window?.__unctx__?.get('nuxt-app')?.use()?.$img",
         "[...document.querySelectorAll('*')].map((el) => el?.__vue_app__?.config?.globalProperties?.$img).filter(Boolean).length",
         "useNuxtApp?.()?._img"
@@ -453,7 +453,7 @@
       "js": [
         "window?.$nuxt?.$docus",
         "window?.__NUXT__?.config?.public?.docus",
-        "window?.useNuxtApp()?.payload?.config?.public?.docus",
+        "window?.useNuxtApp?.()?.payload?.config?.public?.docus",
         "window?.__unctx__?.get('nuxt-app')?.use()?._appConfig?.docus"
       ]
     }
@@ -491,7 +491,7 @@
       "js": [
         "window?.$nuxt?.$typo3",
         "window?.__NUXT__?.config?.public?.typo3",
-        "window?.useNuxtApp()?.payload?.config?.public?.typo3",
+        "window?.useNuxtApp?.()?.payload?.config?.public?.typo3",
         "window?.__unctx__?.get('nuxt-app')?.use()?.$typo3"
       ]
     }
@@ -506,7 +506,7 @@
     "detectors": {
       "js": [
         "window?.__NUXT__?.config?.public?.booster",
-        "window?.useNuxtApp()?.payload?.config?.public?.booster",
+        "window?.useNuxtApp?.()?.payload?.config?.public?.booster",
         "window?.__unctx__?.get('nuxt-app')?.use()?.$booster"
       ]
     }
@@ -533,7 +533,7 @@
       "js": [
         "window?.$nuxt?.$algolia",
         "window?.__NUXT__?.config?.public?.algolia",
-        "window?.useNuxtApp()?.payload?.config?.public?.algolia",
+        "window?.useNuxtApp?.()?.payload?.config?.public?.algolia",
         "window?.__unctx__?.get('nuxt-app')?.use()?.$algolia"
       ]
     }
@@ -548,7 +548,7 @@
     "detectors": {
       "js": [
         "window?.__NUXT__?.config?.public?.directus",
-        "window?.useNuxtApp()?.payload?.config?.public?.directus"
+        "window?.useNuxtApp?.()?.payload?.config?.public?.directus"
       ]
     }
   },
@@ -691,7 +691,7 @@
     },
     "detectors": {
       "js": [
-        "(document.querySelector('.scalar-api-reference') || document.querySelector('.scalar-app')) && (window?.__NUXT__ || window?.useNuxtApp() || window?.$nuxt || Boolean([...document.querySelectorAll('*')].find((el) => Boolean(el?.__vue_app__?.$nuxt))))"
+        "(document.querySelector('.scalar-api-reference') || document.querySelector('.scalar-app')) && (window?.__NUXT__ || window?.useNuxtApp?.() || window?.$nuxt || Boolean([...document.querySelectorAll('*')].find((el) => Boolean(el?.__vue_app__?.$nuxt))))"
       ]
     }
   },
@@ -734,7 +734,7 @@
     },
     "detectors": {
       "js": [
-        "[...document?.styleSheets].filter(s => !s?.href || s?.href?.includes(location?.origin)).map(s => [...s?.cssRules].some(r => r?.cssText?.includes('@font-face') && r?.cssText?.includes('url(\"../_fonts/'))).some(v => v) && Boolean((window?.__NUXT__ || window?.useNuxtApp() || window?.$nuxt || Boolean([...document.querySelectorAll('*')].find((el) => Boolean(el?.__vue_app__?.$nuxt)))))"
+        "[...document?.styleSheets].filter(s => !s?.href || s?.href?.includes(location?.origin)).map(s => [...s?.cssRules].some(r => r?.cssText?.includes('@font-face') && r?.cssText?.includes('url(\"../_fonts/'))).some(v => v) && Boolean((window?.__NUXT__ || window?.useNuxtApp?.() || window?.$nuxt || Boolean([...document.querySelectorAll('*')].find((el) => Boolean(el?.__vue_app__?.$nuxt)))))"
       ]
     }
   },

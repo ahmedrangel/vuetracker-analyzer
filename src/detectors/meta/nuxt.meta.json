@@ -1,14 +1,14 @@
 {
   "ssr": {
-    "js": "window?.$nuxt?.$options?.context?.nuxtState?.serverRendered || window?.__NUXT__?.serverRendered || window?.useNuxtApp()?.payload?.serverRendered"
+    "js": "window?.$nuxt?.$options?.context?.nuxtState?.serverRendered || window?.__NUXT__?.serverRendered || window?.useNuxtApp?.()?.payload?.serverRendered"
   },
   "static": {
-    "js": "window?.$nuxt?.$options?.context?.isStatic || window?.__NUXT__?.prerenderedAt || window?.useNuxtApp()?.payload?.prerenderedAt"
+    "js": "window?.$nuxt?.$options?.context?.isStatic || window?.__NUXT__?.prerenderedAt || window?.useNuxtApp?.()?.payload?.prerenderedAt"
   },
   "version": {
     "js": [
       "window?.__unctx__?.get('nuxt-app')?.use()?.versions?.nuxt",
-      "window?.useNuxtApp()?.versions?.nuxt"
+      "window?.useNuxtApp?.()?.versions?.nuxt"
     ]
   }
 }

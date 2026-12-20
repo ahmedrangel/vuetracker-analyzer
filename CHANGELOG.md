@@ -1,6 +1,18 @@
 # Changelog
 
 
+## v0.4.1
+
+[compare changes](https://github.com/ahmedrangel/vuetracker-analyzer/compare/v0.4.0...v0.4.1)
+
+### 🩹 Fixes
+
+- Wait for network idle first, then retry with DOM content loaded if navigation fails. ([f62cada](https://github.com/ahmedrangel/vuetracker-analyzer/commit/f62cada))
+
+### ❤️ Contributors
+
+- Ahmed Rangel ([@ahmedrangel](https://github.com/ahmedrangel))
+
 ## v0.4.0
 
 [compare changes](https://github.com/ahmedrangel/vuetracker-analyzer/compare/v0.3.22...v0.4.0)

@@ -79,9 +79,16 @@ export async function analyze (originalUrl: string, options: AnalyzeOptions = {}
     let response: Response | null;
     consola.info(`Analyzing ${originalUrl}`);
     response = await page.goto(originalUrl, {
-      waitUntil: "domcontentloaded",
+      waitUntil: "networkidle",
       timeout: 20000
-    });
+    }).catch(() => null);
+
+    if (!response) {
+      response = await page.goto(originalUrl, {
+        waitUntil: "domcontentloaded",
+        timeout: 20000
+      }).catch(() => null);
+    }
 
     if (!response?.ok()) {
       const error = new Error(`Website responded with ${response?.status()} status code`, {

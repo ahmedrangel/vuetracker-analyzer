@@ -1,6 +1,18 @@
 # Changelog
 
 
+## v0.4.2
+
+[compare changes](https://github.com/ahmedrangel/vuetracker-analyzer/compare/v0.4.1...v0.4.2)
+
+### 🩹 Fixes
+
+- **nuxt:** Guard optional Nuxt app calls ([47095f9](https://github.com/ahmedrangel/vuetracker-analyzer/commit/47095f9))
+
+### ❤️ Contributors
+
+- Ahmed Rangel ([@ahmedrangel](https://github.com/ahmedrangel))
+
 ## v0.4.1
 
 [compare changes](https://github.com/ahmedrangel/vuetracker-analyzer/compare/v0.4.0...v0.4.1)

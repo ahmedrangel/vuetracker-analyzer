@@ -2,13 +2,12 @@ import { parseURL } from "ufo";
 import { type Response } from "playwright";
 import tldParser from "tld-extract";
 import { consola } from "consola";
-import pkg from "../package.json" with { type: "json" };
 import { BrowserManager } from "./browser";
-import { ERROR_CODES, chromiumViewport, isCrawlable } from "./utils";
+import { ERROR_CODES, isCrawlable } from "./utils";
 import { getFramework, getNuxtMeta, getNuxtModules, getPlugins, getServer, getUI, getVueMeta, hasVue } from "./tools";
-import type { AnalyzeOptions, SiteInfo } from "./types";
+import type { BrowserManagerConfig, SiteInfo } from "./types";
 
-export async function analyze (originalUrl: string, options: AnalyzeOptions = {}) {
+export async function analyze (originalUrl: string, options: BrowserManagerConfig = {}) {
   // Parse url
   const url = parseURL(originalUrl);
   if (!url.protocol || !url.host) {
@@ -17,8 +16,6 @@ export async function analyze (originalUrl: string, options: AnalyzeOptions = {}
     });
     throw error;
   }
-
-  const browser = await BrowserManager.get(options);
 
   originalUrl = `${url.protocol}//${url.host}${url.pathname}`;
   let domain;
@@ -29,14 +26,9 @@ export async function analyze (originalUrl: string, options: AnalyzeOptions = {}
     domain = tldParser(originalUrl).domain;
   }
 
-  const page = await browser.newPage({
-    deviceScaleFactor: chromiumViewport.deviceScaleFactor,
-    hasTouch: chromiumViewport.hasTouch,
-    ignoreHTTPSErrors: true,
-    isMobile: chromiumViewport.isMobile,
-    userAgent: options.userAgent || `VueTracker/${pkg.version}`,
-    viewport: { width: chromiumViewport.width, height: chromiumViewport.height }
-  });
+  const browserManager = await BrowserManager.setup(options);
+  const page = await browserManager.newPage();
+
   const infos: SiteInfo = {
     url: originalUrl,
     hostname: url.host,

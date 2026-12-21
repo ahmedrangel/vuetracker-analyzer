@@ -1,32 +1,73 @@
-import { type Browser, chromium } from "playwright";
-import { chromiumArgs } from "./utils";
-import type { AnalyzeOptions } from "./types";
+import { type Browser, type Page, chromium } from "playwright";
+import pkg from "../package.json" with { type: "json" };
+import { chromiumArgs, chromiumViewport } from "./utils";
+import type { BrowserManagerConfig } from "./types";
+
+const defaultUserAgent = `VueTracker/${pkg.version}`;
 
 export class BrowserManager {
-  private static browser: Browser | null = null;
+  private static browsers = new Map<string, Promise<Browser>>();
+  private readonly browser: Browser;
+  private readonly userAgent: string;
 
-  static async get (options: AnalyzeOptions = {}): Promise<Browser> {
-    if (this.browser) return this.browser;
+  private constructor (browser: Browser, userAgent: string) {
+    this.browser = browser;
+    this.userAgent = userAgent;
+  }
 
-    if (options.browserWSEndpoint) {
-      this.browser = await chromium.connectOverCDP(options.browserWSEndpoint);
+  static async setup (config: BrowserManagerConfig = {}): Promise<BrowserManager> {
+    const browser = await this.getBrowser(config);
+    return new BrowserManager(browser, config.userAgent || defaultUserAgent);
+  }
+
+  private static getBrowser (config: BrowserManagerConfig): Promise<Browser> {
+    const key = JSON.stringify({
+      browserWSEndpoint: config.browserWSEndpoint ?? null,
+      executablePath: config.executablePath ?? null
+    });
+    const cachedBrowser = this.browsers.get(key);
+    if (cachedBrowser) return cachedBrowser;
+
+    let browserPromise: Promise<Browser>;
+    if (config.browserWSEndpoint) {
+      browserPromise = chromium.connectOverCDP(config.browserWSEndpoint);
     }
     else {
-      this.browser = await chromium.launch({
-        ...options.executablePath && { executablePath: options.executablePath },
+      browserPromise = chromium.launch({
+        ...config.executablePath && { executablePath: config.executablePath },
         args: chromiumArgs,
         channel: "chromium"
       });
     }
-    this.browser.on("disconnected", () => this.browser = null);
-    return this.browser;
+    this.browsers.set(key, browserPromise);
+    browserPromise.then(
+      browser => browser.on("disconnected", () => {
+        if (this.browsers.get(key) === browserPromise) this.browsers.delete(key);
+      }),
+      () => {
+        if (this.browsers.get(key) === browserPromise) this.browsers.delete(key);
+      }
+    );
+    return browserPromise;
+  }
+
+  async newPage (): Promise<Page> {
+    return this.browser.newPage({
+      deviceScaleFactor: chromiumViewport.deviceScaleFactor,
+      hasTouch: chromiumViewport.hasTouch,
+      ignoreHTTPSErrors: true,
+      isMobile: chromiumViewport.isMobile,
+      userAgent: this.userAgent,
+      viewport: { width: chromiumViewport.width, height: chromiumViewport.height }
+    });
   }
 
   static async close () {
-    if (!this.browser) return;
-    await this.browser.close();
-    this.browser = null;
+    const browsers = [...this.browsers.values()];
+    this.browsers.clear();
+    await Promise.all(browsers.map(async (browserPromise) => {
+      const browser = await browserPromise.catch(() => null);
+      await browser?.close();
+    }));
   }
-
-  private constructor () {}
 }

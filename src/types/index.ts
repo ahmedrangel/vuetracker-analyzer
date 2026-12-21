@@ -80,7 +80,7 @@ export interface VueMeta {
   };
 }
 
-export interface AnalyzeOptions {
+export interface BrowserManagerConfig {
   browserWSEndpoint?: string;
   executablePath?: string;
   userAgent?: string;

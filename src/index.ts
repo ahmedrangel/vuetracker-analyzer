@@ -7,7 +7,7 @@ import { ERROR_CODES, isCrawlable } from "./utils";
 import { getFramework, getNuxtMeta, getNuxtModules, getPlugins, getServer, getUI, getVueMeta, hasVue } from "./tools";
 import type { BrowserManagerConfig, SiteInfo } from "./types";
 
-export async function analyze (originalUrl: string, options: BrowserManagerConfig = {}) {
+export async function analyze (originalUrl: string, config: BrowserManagerConfig = {}) {
   // Parse url
   const url = parseURL(originalUrl);
   if (!url.protocol || !url.host) {
@@ -26,7 +26,7 @@ export async function analyze (originalUrl: string, options: BrowserManagerConfi
     domain = tldParser(originalUrl).domain;
   }
 
-  const browserManager = await BrowserManager.setup(options);
+  const browserManager = await BrowserManager.setup(config);
   const page = await browserManager.newPage();
 
   const infos: SiteInfo = {
@@ -210,3 +210,27 @@ export async function analyze (originalUrl: string, options: BrowserManagerConfi
 export async function close () {
   await BrowserManager.close();
 }
+
+export const getRedirection = async (url: string, config: BrowserManagerConfig = {}) => {
+  const browserManager = await BrowserManager.setup(config);
+  const page = await browserManager.newPage();
+  try {
+    let response = await page.goto(url, {
+      waitUntil: "networkidle",
+      timeout: 20000
+    }).catch(() => null);
+    if (!response) {
+      response = await page.goto(url, {
+        waitUntil: "domcontentloaded",
+        timeout: 20000
+      }).catch(() => null);
+    }
+    const redirectedUrl = response?.url() || url;
+    await page.close();
+    return redirectedUrl;
+  }
+  catch (err) {
+    await page.close();
+    throw err;
+  }
+};

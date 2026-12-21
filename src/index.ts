@@ -7,6 +7,8 @@ import { ERROR_CODES, isCrawlable } from "./utils";
 import { getFramework, getNuxtMeta, getNuxtModules, getPlugins, getServer, getUI, getVueMeta, hasVue } from "./tools";
 import type { BrowserManagerConfig, SiteInfo } from "./types";
 
+export type { BrowserManagerConfig };
+
 export async function analyze (originalUrl: string, config: BrowserManagerConfig = {}) {
   // Parse url
   const url = parseURL(originalUrl);

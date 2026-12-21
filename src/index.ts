@@ -217,22 +217,17 @@ export const getRedirection = async (url: string, config: BrowserManagerConfig =
   const browserManager = await BrowserManager.setup(config);
   const page = await browserManager.newPage();
   try {
-    let response = await page.goto(url, {
-      waitUntil: "networkidle",
+    const response = await page.goto(url, {
+      waitUntil: "commit",
       timeout: 20000
-    }).catch(() => null);
-    if (!response) {
-      response = await page.goto(url, {
-        waitUntil: "domcontentloaded",
-        timeout: 20000
-      }).catch(() => null);
-    }
-    const redirectedUrl = response?.url() || url;
-    await page.close();
-    return redirectedUrl;
+    });
+    return response?.url() || page.url() || url;
   }
   catch (err) {
     await page.close();
     throw err;
+  }
+  finally {
+    await page.close();
   }
 };

@@ -131,7 +131,16 @@ export async function analyze (originalUrl: string, options: AnalyzeOptions = {}
       infos.domain = tldParser(currentUrl).domain;
     }
     const vueVersionDetector = "window?.Vue?.version || [...document.querySelectorAll(\"*\")].map((el) => el?.__vue__?.$root?.constructor?.version || el?.__vue__?.$root?.$options?._base?.version || el?.__vue_app__?.version).filter(Boolean)?.[0]";
-    const [title, description, siteName, icons, ogImage, rtaLabel, version, vueMeta, framework, plugins, ui, server] = await Promise.all([
+    const version = await page.waitForFunction(vueVersionDetector, null, { timeout: 20000 }).then(async handle => await handle.jsonValue() as string).catch(() => null);
+
+    if (!version) {
+      const error = new Error(`Vue version could not be detected on ${originalUrl}`, {
+        cause: { code: ERROR_CODES.VUE_NOT_DETECTED }
+      });
+      throw error;
+    }
+
+    const [title, description, siteName, icons, ogImage, rtaLabel, vueMeta, framework, plugins, ui, server] = await Promise.all([
       page.title(),
       page.$eval("head > meta:is([property=\"description\"], [name=\"description\"])", (element: HTMLMetaElement) => element.content).catch(() => null),
       page.$eval("head > meta:is([property=\"og:site_name\"], [name=\"og:site_name\"])", (element: HTMLMetaElement) => element.content).catch(() => null),
@@ -143,7 +152,6 @@ export async function analyze (originalUrl: string, options: AnalyzeOptions = {}
       ))?.sort((a, b) => (Number(b.sizes?.split("x")[0]) || 0) - (Number(a.sizes?.split("x")[0]) || 0))).catch(() => []),
       page.$eval("head > meta:is([property=\"og:image\"], [name=\"og:image\"])", (element: HTMLMetaElement) => element.content).catch(() => null),
       page.$eval("head > meta[name=\"rating\"]", (element: HTMLMetaElement) => element.content).catch(() => null),
-      page.waitForFunction(vueVersionDetector, null, { timeout: 20000 }).then(async handle => await handle.jsonValue() as string),
       getVueMeta(context),
       getFramework(context),
       getPlugins(context),
@@ -168,7 +176,7 @@ export async function analyze (originalUrl: string, options: AnalyzeOptions = {}
     }
 
     // Get Vue version and ecosystem infos
-    if (version) infos.vueVersion = version;
+    infos.vueVersion = version;
     infos.hasSSR = vueMeta.ssr;
     infos.framework = framework;
     infos.plugins = plugins?.sort((a, b) => a.name.localeCompare(b.name));

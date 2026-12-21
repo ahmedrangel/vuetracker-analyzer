@@ -25,7 +25,7 @@ export interface SiteInfo {
     icons: SiteIcons[];
     ogImage: string | null;
   };
-  vueVersion: string | null;
+  vueVersion: string;
   hasSSR: boolean;
   isStatic?: boolean;
   framework: Technology | null;

@@ -108,14 +108,14 @@ export async function analyze (originalUrl: string, options: AnalyzeOptions = {}
 
     const [pageScripts, originalHtml, html] = await Promise.all([
       page.evaluateHandle(() => Array.from(document.getElementsByTagName("script")).map(({ src }) => src)),
-      response.text(),
+      response.text().catch(() => null),
       page.content()
     ]);
 
     const scripts = (await pageScripts.jsonValue()).filter(script => script);
 
     // Use for detection
-    const context = { originalHtml, html, scripts, page, headers };
+    const context = { originalHtml: originalHtml ?? html, html, scripts, page, headers };
     const contextHasVue = await hasVue(context);
     if (!contextHasVue) {
       const error = new Error(`Vue is not detected on ${originalUrl}`, {

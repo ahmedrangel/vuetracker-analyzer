@@ -50,7 +50,7 @@ export async function analyze (originalUrl: string, options: AnalyzeOptions = {}
       icons: [], // { url, sizes },
       ogImage: null
     },
-    vueVersion: null,
+    vueVersion: "",
     hasSSR: false, // default
     isStatic: undefined, // default
     framework: null, // nuxt | gridsome | quasar | vuepress | iles

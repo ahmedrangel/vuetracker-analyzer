@@ -1,6 +1,18 @@
 # Changelog
 
 
+## v0.4.4
+
+[compare changes](https://github.com/ahmedrangel/vuetracker-analyzer/compare/v0.4.3...v0.4.4)
+
+### 🩹 Fixes
+
+- **analyzer:** Report undetected Vue versions ([408ef73](https://github.com/ahmedrangel/vuetracker-analyzer/commit/408ef73))
+
+### ❤️ Contributors
+
+- Ahmed Rangel ([@ahmedrangel](https://github.com/ahmedrangel))
+
 ## v0.4.3
 
 [compare changes](https://github.com/ahmedrangel/vuetracker-analyzer/compare/v0.4.2...v0.4.3)

@@ -1,6 +1,31 @@
 # Changelog
 
 
+## v0.5.0
+
+[compare changes](https://github.com/ahmedrangel/vuetracker-analyzer/compare/v0.4.4...v0.5.0)
+
+### 🚀 Enhancements
+
+- Add redirect URL lookup ([50ef2e3](https://github.com/ahmedrangel/vuetracker-analyzer/commit/50ef2e3))
+- Export BrowserManagerConfig type ([e0b0316](https://github.com/ahmedrangel/vuetracker-analyzer/commit/e0b0316))
+
+### 🩹 Fixes
+
+- Default Vue version to empty string ([228a38d](https://github.com/ahmedrangel/vuetracker-analyzer/commit/228a38d))
+
+### 💅 Refactors
+
+- **browser:** ⚠️  Cache browsers by config ([3f6b2b4](https://github.com/ahmedrangel/vuetracker-analyzer/commit/3f6b2b4))
+
+#### ⚠️ Breaking Changes
+
+- **browser:** ⚠️  Cache browsers by config ([3f6b2b4](https://github.com/ahmedrangel/vuetracker-analyzer/commit/3f6b2b4))
+
+### ❤️ Contributors
+
+- Ahmed Rangel ([@ahmedrangel](https://github.com/ahmedrangel))
+
 ## v0.4.4
 
 [compare changes](https://github.com/ahmedrangel/vuetracker-analyzer/compare/v0.4.3...v0.4.4)

@@ -1,6 +1,18 @@
 # Changelog
 
 
+## v0.4.3
+
+[compare changes](https://github.com/ahmedrangel/vuetracker-analyzer/compare/v0.4.2...v0.4.3)
+
+### 🩹 Fixes
+
+- Fall back to page HTML when response read fails ([2ba5f51](https://github.com/ahmedrangel/vuetracker-analyzer/commit/2ba5f51))
+
+### ❤️ Contributors
+
+- Ahmed Rangel ([@ahmedrangel](https://github.com/ahmedrangel))
+
 ## v0.4.2
 
 [compare changes](https://github.com/ahmedrangel/vuetracker-analyzer/compare/v0.4.1...v0.4.2)

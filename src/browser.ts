@@ -58,7 +58,11 @@ export class BrowserManager {
       ignoreHTTPSErrors: true,
       isMobile: chromiumViewport.isMobile,
       userAgent: this.userAgent,
-      viewport: { width: chromiumViewport.width, height: chromiumViewport.height }
+      viewport: { width: chromiumViewport.width, height: chromiumViewport.height },
+      extraHTTPHeaders: {
+        "Accept-Language": "en-US,en;q=0.9",
+        "X-Forwarded-For": "8.8.8.8"
+      }
     });
   }
 

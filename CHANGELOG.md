@@ -1,6 +1,18 @@
 # Changelog
 
 
+## v0.5.2
+
+[compare changes](https://github.com/ahmedrangel/vuetracker-analyzer/compare/v0.5.1...v0.5.2)
+
+### 🩹 Fixes
+
+- **browser:** Set request headers ([8ad4d16](https://github.com/ahmedrangel/vuetracker-analyzer/commit/8ad4d16))
+
+### ❤️ Contributors
+
+- Ahmed Rangel ([@ahmedrangel](https://github.com/ahmedrangel))
+
 ## v0.5.1
 
 [compare changes](https://github.com/ahmedrangel/vuetracker-analyzer/compare/v0.5.0...v0.5.1)

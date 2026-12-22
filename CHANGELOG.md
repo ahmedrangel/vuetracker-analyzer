@@ -1,6 +1,18 @@
 # Changelog
 
 
+## v0.5.4
+
+[compare changes](https://github.com/ahmedrangel/vuetracker-analyzer/compare/v0.5.3...v0.5.4)
+
+### 💅 Refactors
+
+- Simplify redirect resolution ([0646085](https://github.com/ahmedrangel/vuetracker-analyzer/commit/0646085))
+
+### ❤️ Contributors
+
+- Ahmed Rangel ([@ahmedrangel](https://github.com/ahmedrangel))
+
 ## v0.5.3
 
 [compare changes](https://github.com/ahmedrangel/vuetracker-analyzer/compare/v0.5.2...v0.5.3)

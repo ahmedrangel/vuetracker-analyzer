@@ -216,18 +216,9 @@ export async function close () {
 export const getRedirection = async (url: string, config: BrowserManagerConfig = {}) => {
   const browserManager = await BrowserManager.setup(config);
   const page = await browserManager.newPage();
-  try {
-    const response = await page.goto(url, {
-      waitUntil: "commit",
-      timeout: 20000
-    });
-    return response?.url() || page.url() || url;
-  }
-  catch (err) {
-    await page.close();
-    throw err;
-  }
-  finally {
-    await page.close();
-  }
+  const response = await page.goto(url, {
+    waitUntil: "commit",
+    timeout: 20000
+  }).catch(() => null);
+  return response?.url() || url;
 };

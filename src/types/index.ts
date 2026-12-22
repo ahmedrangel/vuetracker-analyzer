@@ -84,4 +84,5 @@ export interface BrowserManagerConfig {
   browserWSEndpoint?: string;
   executablePath?: string;
   userAgent?: string;
+  headers?: Record<string, string>;
 }

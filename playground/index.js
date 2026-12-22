@@ -9,8 +9,12 @@ import pkg from "../package.json" with { type: "json" };
 const router = AutoRouter();
 
 const config = {
-  userAgent: `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 VueTracker/${pkg.version} (Debian GNU/Linux 12; arm64; +vuetracker.pages.dev)`,
-  ...platform === "linux" && { executablePath: "/usr/bin/chromium" }
+  userAgent: `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 VueTracker/${pkg.version}`,
+  ...platform === "linux" && { executablePath: "/usr/bin/chromium" },
+  headers: {
+    "Accept-Language": "en-US,en;q=0.9",
+    "X-Forwarded-For": "8.8.8.8"
+  }
 };
 
 router.get("/analyze?", async (req) => {

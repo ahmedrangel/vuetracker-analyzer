@@ -9,15 +9,24 @@ export class BrowserManager {
   private static browsers = new Map<string, Promise<Browser>>();
   private readonly browser: Browser;
   private readonly userAgent: string;
+  private readonly headers: Record<string, string>;
 
-  private constructor (browser: Browser, userAgent: string) {
+  private constructor (browser: Browser, options: {
+    userAgent: string;
+    headers: Record<string, string>;
+  }) {
+    const { userAgent, headers } = options;
     this.browser = browser;
     this.userAgent = userAgent;
+    this.headers = headers;
   }
 
   static async setup (config: BrowserManagerConfig = {}): Promise<BrowserManager> {
     const browser = await this.getBrowser(config);
-    return new BrowserManager(browser, config.userAgent || defaultUserAgent);
+    return new BrowserManager(browser, {
+      userAgent: config.userAgent || defaultUserAgent,
+      headers: config.headers || {}
+    });
   }
 
   private static getBrowser (config: BrowserManagerConfig): Promise<Browser> {
@@ -60,8 +69,7 @@ export class BrowserManager {
       userAgent: this.userAgent,
       viewport: { width: chromiumViewport.width, height: chromiumViewport.height },
       extraHTTPHeaders: {
-        "Accept-Language": "en-US,en;q=0.9",
-        "X-Forwarded-For": "8.8.8.8"
+        ...this.headers
       }
     });
   }

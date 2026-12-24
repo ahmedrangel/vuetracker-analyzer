@@ -1,4 +1,4 @@
-import { asArray, parsePatterns } from "./utils.js";
+import { asArray, evaluateJavaScript, parsePatterns, vueVersionDetector } from "./utils.js";
 import vue from "./detectors/technology/vue.json" with { type: "json" };
 import vueMeta from "./detectors/meta/vue.meta.json" with { type: "json" };
 import frameworks from "./detectors/technology/frameworks.json" with { type: "json" };
@@ -21,6 +21,13 @@ const detectors = {
   },
   servers: servers as TechnologyDetectorData
 };
+
+export async function getVueVersion ({ page }: DetectorContext): Promise<string | null> {
+  const version = await evaluateJavaScript(page, vueVersionDetector, {
+    waitForFunction: { polling: 500, timeout: 20000 }
+  });
+  return typeof version === "string" ? version : null;
+}
 
 export function hasVue (context: DetectorContext) {
   return isMatching(detectors.vue.detectors, context);
@@ -143,7 +150,8 @@ const isHeadersMatching = (headers: Record<string, string>, detectorHeaders: Non
   return false;
 };
 
-async function isMatching (detector: Detector, { originalHtml, html, scripts, page, headers }: DetectorContext) {
+async function isMatching (detector: Detector, context: DetectorContext) {
+  const { originalHtml, html, scripts, page, headers } = context;
   // If we can detect technology from response html
   if (detector.originalHtml) {
     for (const pattern of parsePatterns(detector.originalHtml)) {
@@ -168,7 +176,9 @@ async function isMatching (detector: Detector, { originalHtml, html, scripts, pa
   if (detector.js) {
     for (const js of asArray(detector.js)) {
       try {
-        if (await page.evaluate(`Boolean(${js})`)) return true;
+        const expression = `Boolean(${js})`;
+        const evaluated = await evaluateJavaScript(page, expression);
+        if (evaluated) return true;
       }
       catch (e) {}
     }

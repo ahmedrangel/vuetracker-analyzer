@@ -1,3 +1,5 @@
+import type { Page } from "playwright";
+
 export const ERROR_CODES = Object.freeze({
   INVALID_URL: 1,
   HTTP_ERROR: 2,
@@ -62,6 +64,80 @@ export async function isCrawlable (htmlHeaders: Record<string, string>) {
   const patterns = /noindex|none/;
 
   return tag ? !patterns.test(tag) : true;
+}
+
+export const vueVersionDetector = `window?.$nuxt?.$root?.constructor?.version || window?.Vue?.version || (() => {
+  for (const el of [...document.querySelectorAll("*")]) {
+    const version = el?.__vue__?.$root?.constructor?.version || el?.__vue__?.$root?.$options?._base?.version || el?.__vue_app__?.version;
+    if (version) return version;
+  }
+  return null;
+})()`;
+
+const wildcardElementsCacheKey = "vuetracker-analyzer.wildcard-elements";
+const wildcardElementsCacheSetups = new WeakMap<object, Promise<boolean>>();
+type PageWithEvaluate = Page | { evaluate: (value: string) => Promise<unknown> };
+
+const wildcardElementsCacheSetup = `(() => {
+  const cacheSymbol = Symbol.for("${wildcardElementsCacheKey}");
+  if (Object.prototype.hasOwnProperty.call(document, cacheSymbol)) return true;
+  if (typeof MutationObserver !== "function") return false;
+
+  let elements = null;
+  let observer;
+  try {
+    observer = new MutationObserver(() => elements = null);
+    observer.observe(document, { childList: true, subtree: true });
+    Object.defineProperty(document, cacheSymbol, {
+      configurable: true,
+      get () {
+        if (elements === null) {
+          elements = Array.from(document.querySelectorAll("*"));
+        }
+        return elements;
+      }
+    });
+    return true;
+  }
+  catch {
+    observer?.disconnect();
+    return false;
+  }
+})()`;
+
+function cacheWildcardElements (page: PageWithEvaluate) {
+  let setup = wildcardElementsCacheSetups.get(page);
+  if (!setup) {
+    const setupPromise = page.evaluate(wildcardElementsCacheSetup)
+      .catch(() => null)
+      .then(result => result === true);
+    setup = setupPromise;
+    wildcardElementsCacheSetups.set(page, setupPromise);
+  }
+  return setup;
+}
+
+function getCachedWildcardElementsExpression (expression: string) {
+  const cachedElements = `(document[Symbol.for("${wildcardElementsCacheKey}")] ?? Array.from(document.querySelectorAll("*")))`;
+  return expression.replace(/\[\.\.\.document\.querySelectorAll\(['"]\*['"]\)\]|document\.querySelectorAll\(['"]\*['"]\)/g, () => cachedElements);
+}
+
+export async function evaluateJavaScript (
+  page: PageWithEvaluate,
+  expression: string,
+  options: { waitForFunction?: { polling: number, timeout: number } } = {}
+) {
+  const cacheSetup = await cacheWildcardElements(page);
+  if (/document\.querySelectorAll\(\s*(['"])\*\1\s*\)/.test(expression) && cacheSetup) {
+    expression = getCachedWildcardElementsExpression(expression);
+  }
+
+  if (options.waitForFunction && "waitForFunction" in page) {
+    const handle = await page.waitForFunction(expression, null, options.waitForFunction).catch(() => null);
+    if (!handle) return null;
+    return await handle.jsonValue().catch(() => null);
+  }
+  return page.evaluate(expression);
 }
 
 // From https://github.com/alixaxel/chrome-aws-lambda/blob/master/source/index.js#L83

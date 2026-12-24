@@ -4,7 +4,7 @@ import tldParser from "tld-extract";
 import { consola } from "consola";
 import { BrowserManager } from "./browser";
 import { ERROR_CODES, isCrawlable } from "./utils";
-import { getFramework, getNuxtMeta, getNuxtModules, getPlugins, getServer, getUI, getVueMeta, hasVue } from "./tools";
+import { getFramework, getNuxtMeta, getNuxtModules, getPlugins, getServer, getUI, getVueMeta, getVueVersion, hasVue } from "./tools";
 import type { BrowserManagerConfig, SiteInfo } from "./types";
 
 export type { BrowserManagerConfig };
@@ -124,8 +124,7 @@ export async function analyze (originalUrl: string, config: BrowserManagerConfig
       infos.hostname = new URL(currentUrl).hostname;
       infos.domain = tldParser(currentUrl).domain;
     }
-    const vueVersionDetector = "window?.Vue?.version || [...document.querySelectorAll(\"*\")].map((el) => el?.__vue__?.$root?.constructor?.version || el?.__vue__?.$root?.$options?._base?.version || el?.__vue_app__?.version).filter(Boolean)?.[0]";
-    const version = await page.waitForFunction(vueVersionDetector, null, { timeout: 20000 }).then(async handle => await handle.jsonValue() as string).catch(() => null);
+    const version = await getVueVersion(context);
 
     if (!version) {
       const error = new Error(`Vue version could not be detected on ${originalUrl}`, {

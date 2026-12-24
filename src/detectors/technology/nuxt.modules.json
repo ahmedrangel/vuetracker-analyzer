@@ -426,7 +426,7 @@
         "window?.__NUXT__?.config?.public?.image",
         "window?.useNuxtApp?.()?.payload?.config?.public?.image",
         "window?.__unctx__?.get('nuxt-app')?.use()?.$img",
-        "[...document.querySelectorAll('*')].map((el) => el?.__vue_app__?.config?.globalProperties?.$img).filter(Boolean).length",
+        "[...document.querySelectorAll('*')].some((el) => el?.__vue_app__?.config?.globalProperties?.$img)",
         "useNuxtApp?.()?._img"
       ]
     }

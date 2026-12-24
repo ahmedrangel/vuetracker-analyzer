@@ -8,8 +8,8 @@
     },
     "detectors": {
       "js": [
-        "[...document.querySelectorAll('*')].map((el) => Boolean(el?.__vue__?.$options?.isOruga)).filter(Boolean).length",
-        "[...document.querySelectorAll('*')].map((el) => Boolean(el?.__vue_app__?.config?.globalProperties?.$oruga)).filter(Boolean).length"
+        "[...document.querySelectorAll('*')].some((el) => Boolean(el?.__vue__?.$options?.isOruga))",
+        "[...document.querySelectorAll('*')].some((el) => Boolean(el?.__vue_app__?.config?.globalProperties?.$oruga))"
       ]
     }
   },
@@ -33,7 +33,7 @@
     },
     "detectors": {
       "js": [
-        "[...document.querySelectorAll('*')].map((el) => Boolean(el?.__vue__?.$vuetify)).filter(Boolean).length",
+        "[...document.querySelectorAll('*')].some((el) => Boolean(el?.__vue__?.$vuetify))",
         "window?.Vuetify?.version"
       ]
     }
@@ -46,7 +46,7 @@
       "url": "https://bootstrap-vue.org/"
     },
     "detectors": {
-      "js": "[...document.querySelectorAll('*')].map((el) => Boolean(el?.__vue__?.$bvModal || el?.__vue__?.$bvConfig || el?.__vue__?.$bvToast)).filter(Boolean).length"
+      "js": "[...document.querySelectorAll('*')].some((el) => Boolean(el?.__vue__?.$bvModal || el?.__vue__?.$bvConfig || el?.__vue__?.$bvToast))"
     }
   },
   "vue-tailwind": {
@@ -57,7 +57,7 @@
       "url": "https://www.vue-tailwind.com/"
     },
     "detectors": {
-      "js": "[...document.querySelectorAll('*')].map((el) => Boolean(el?.__vue__?.$vueTailwind || (el?.__vue__?.$options?.components?.TInput && el?.__vue__?.$options?.components?.TButton && el?.__vue__?.$options?.components?.TModal))).filter(Boolean).length"
+      "js": "[...document.querySelectorAll('*')].some((el) => Boolean(el?.__vue__?.$vueTailwind || (el?.__vue__?.$options?.components?.TInput && el?.__vue__?.$options?.components?.TButton && el?.__vue__?.$options?.components?.TModal)))"
     }
   },
   "tailwindcss": {
@@ -83,7 +83,7 @@
       "url": "https://buefy.org/"
     },
     "detectors": {
-      "js": "[...document.querySelectorAll('*')].map((el) => Boolean(el?.__vue__?.$buefy)).filter(Boolean).length"
+      "js": "[...document.querySelectorAll('*')].some((el) => Boolean(el?.__vue__?.$buefy))"
     }
   },
   "inkline": {
@@ -106,8 +106,8 @@
     },
     "detectors": {
       "js": [
-        "[...document.querySelectorAll('*')].map((el) => Boolean(el?.__vue__?.$chakra)).filter(Boolean).length",
-        "[...document.querySelectorAll('*')].map((el) => el?.__vue_app__?.config?.globalProperties?.$chakraTheme).filter(Boolean).length"
+        "[...document.querySelectorAll('*')].some((el) => Boolean(el?.__vue__?.$chakra))",
+        "[...document.querySelectorAll('*')].some((el) => el?.__vue_app__?.config?.globalProperties?.$chakraTheme)"
       ]
     }
   },
@@ -120,8 +120,8 @@
     },
     "detectors": {
       "js": [
-        "[...document.querySelectorAll('*')].map((el) => Boolean(el?.__vue__?.$primevue)).filter(Boolean).length",
-        "[...document.querySelectorAll('*')].map((el) => el?.__vue_app__?.config?.globalProperties?.$primevue).filter(Boolean).length"
+        "[...document.querySelectorAll('*')].some((el) => Boolean(el?.__vue__?.$primevue))",
+        "[...document.querySelectorAll('*')].some((el) => el?.__vue_app__?.config?.globalProperties?.$primevue)"
       ]
     }
   },
@@ -133,7 +133,7 @@
       "url": "https://vuesax.com"
     },
     "detectors": {
-      "js": "[...document.querySelectorAll('*')].map((el) => el?.__vue__?.$vs?.loading).filter(Boolean).length"
+      "js": "[...document.querySelectorAll('*')].some((el) => el?.__vue__?.$vs?.loading)"
     }
   },
   "iview": {
@@ -144,7 +144,7 @@
       "url": "http://iview.talkingdata.com"
     },
     "detectors": {
-      "js": "[...document.querySelectorAll('*')].map((el) => Boolean(el?.__vue__?.$IVIEW)).filter(Boolean).length"
+      "js": "[...document.querySelectorAll('*')].some((el) => Boolean(el?.__vue__?.$IVIEW))"
     }
   },
   "vue-material": {
@@ -158,7 +158,7 @@
       "html": [
         "<link [^>]*href=\"[^\"]+vue-material(?:\\.min)?\\.css"
       ],
-      "js": "[...document.querySelectorAll('*')].map((el) => el?.__vue__?.$material).filter(Boolean).length"
+      "js": "[...document.querySelectorAll('*')].some((el) => el?.__vue__?.$material)"
     }
   },
   "vulk": {
@@ -169,7 +169,7 @@
       "url": "https://vulk.cssninja.io"
     },
     "detectors": {
-      "js": "[...document.querySelectorAll('*')].map((el) => el?.__vue_app__?._context?.provides?.vulk).filter(Boolean).length"
+      "js": "[...document.querySelectorAll('*')].some((el) => el?.__vue_app__?._context?.provides?.vulk)"
     }
   },
   "arco-design": {

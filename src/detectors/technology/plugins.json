@@ -8,7 +8,7 @@
     },
     "detectors": {
       "js": [
-        "[...document.querySelectorAll('*')].map((el) => Boolean(el?.__vue__?.__composition_api_state__)).filter(Boolean).length"
+        "[...document.querySelectorAll('*')].some((el) => Boolean(el?.__vue__?.__composition_api_state__))"
       ]
     }
   },
@@ -22,8 +22,8 @@
     "detectors": {
       "js": [
         "window?.$nuxt?.$router && window?.$nuxt?.$route",
-        "[...document.querySelectorAll('*')].map((el) => Boolean(el?.__vue__?.$router && el?.__vue__?.$route)).filter(Boolean).length",
-        "[...document.querySelectorAll('*')].map((el) => el?.__vue_app__?.config?.globalProperties?.$router).filter(Boolean).length"
+        "[...document.querySelectorAll('*')].some((el) => Boolean(el?.__vue__?.$router && el?.__vue__?.$route))",
+        "[...document.querySelectorAll('*')].some((el) => el?.__vue_app__?.config?.globalProperties?.$router)"
       ]
     }
   },
@@ -37,7 +37,7 @@
     "detectors": {
       "js": [
         "window?.$nuxt?.$store?.dispatch && window?.$nuxt?.$store?.commit",
-        "[...document.querySelectorAll('*')].map((el) => Boolean(el?.__vue__?.$store?.dispatch && el?.__vue__?.$store?.commit)).filter(Boolean).length"
+        "[...document.querySelectorAll('*')].some((el) => Boolean(el?.__vue__?.$store?.dispatch && el?.__vue__?.$store?.commit))"
       ]
     }
   },
@@ -51,7 +51,7 @@
     "detectors": {
       "js": [
         "window?.$nuxt?.$meta && window?.$nuxt?.$meta() && window?.$nuxt?.$meta()?.getOptions",
-        "[...document.querySelectorAll('*')].map((el) => Boolean(el?.__vue__?.$meta && el?.__vue__?.$meta() && el?.__vue__?.$meta()?.getOptions)).filter(Boolean).length"
+        "[...document.querySelectorAll('*')].some((el) => Boolean(el?.__vue__?.$meta && el?.__vue__?.$meta() && el?.__vue__?.$meta()?.getOptions))"
       ]
     }
   },
@@ -63,7 +63,7 @@
       "url": "https://apollo.vuejs.org"
     },
     "detectors": {
-      "js": "window?.$nuxt?.$apollo || [...document.querySelectorAll('*')].map((el) => Boolean(el?.__vue__?.$apollo)).filter(Boolean).length"
+      "js": "window?.$nuxt?.$apollo || [...document.querySelectorAll('*')].some((el) => Boolean(el?.__vue__?.$apollo))"
     }
   },
   "vue-warehouse": {
@@ -74,7 +74,7 @@
       "url": "https://marquez.co/docs/vue-warehouse"
     },
     "detectors": {
-      "js": "window?.$nuxt?.$warehouse || [...document.querySelectorAll('*')].map((el) => Boolean(el?.__vue__?.$warehouse)).filter(Boolean).length"
+      "js": "window?.$nuxt?.$warehouse || [...document.querySelectorAll('*')].some((el) => Boolean(el?.__vue__?.$warehouse))"
     }
   },
   "vue-i18n": {
@@ -86,7 +86,7 @@
     },
     "detectors": {
       "js": [
-        "[...document.querySelectorAll('*')].map((el) => Boolean(el?.__vue__?.$i18n)).filter(Boolean).length",
+        "[...document.querySelectorAll('*')].some((el) => Boolean(el?.__vue__?.$i18n))",
         "window?.__VUE_I18N_LEGACY_API__ || window?.__VUE_I18N_FULL_INSTALL__"
       ]
     }
@@ -112,7 +112,7 @@
     "detectors": {
       "js": [
         "Boolean([...document.querySelectorAll('*')].find((el) => Boolean(el?.__vue__?.$inertia)))",
-        "[...document.querySelectorAll('*')].map((el) => el?.__vue_app__?.config?.globalProperties?.$inertia).filter(Boolean).length"
+        "[...document.querySelectorAll('*')].some((el) => el?.__vue_app__?.config?.globalProperties?.$inertia)"
       ]
     }
   },
@@ -158,7 +158,7 @@
     },
     "detectors": {
       "js": [
-        "[...document.querySelectorAll('*')].filter((el) => el?.__vue__?.$pinia || el?.__vue_app__?.config?.globalProperties?.$pinia).length"
+        "[...document.querySelectorAll('*')].some((el) => el?.__vue__?.$pinia || el?.__vue_app__?.config?.globalProperties?.$pinia)"
       ]
     }
   },
@@ -181,7 +181,7 @@
       "url": "https://formkit.com/"
     },
     "detectors": {
-      "js": "Boolean([...document.querySelectorAll('*')].map((el) => el?.__vue_app__).filter((el) => el && el?.config && el?.config.globalProperties && el?.config?.globalProperties?.$formkit).length)"
+      "js": "Boolean([...document.querySelectorAll('*')].some((el) => el?.__vue_app__?.config?.globalProperties?.$formkit))"
     }
   }
 }

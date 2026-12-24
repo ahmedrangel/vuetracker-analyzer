@@ -29,7 +29,7 @@
       "url": "https://vuepress.vuejs.org"
     },
     "detectors": {
-      "js": "[...document.querySelectorAll('*')].map((el) => Boolean(el?.__vue__?.$vuepress || el?.__vue_app__?._component?.name === 'VuepressApp')).filter(Boolean).length"
+      "js": "[...document.querySelectorAll('*')].some((el) => Boolean(el?.__vue__?.$vuepress || el?.__vue_app__?._component?.name === 'VuepressApp'))"
     }
   },
   "vitepress": {
@@ -40,7 +40,7 @@
       "url": "https://vitepress.vuejs.org"
     },
     "detectors": {
-      "js": "[...document.querySelectorAll('*')].map((el) => el?.__vue_app__?._component?.name === 'VitePressApp').filter(Boolean).length"
+      "js": "[...document.querySelectorAll('*')].some((el) => el?.__vue_app__?._component?.name === 'VitePressApp')"
     }
   },
   "gridsome": {
@@ -74,7 +74,7 @@
     },
     "detectors": {
       "html": "<div [^>]*id=\"q-app\"",
-      "js": "[...document.querySelectorAll('*')].map((el) => Boolean(el?.__vue__?.$q)).filter(Boolean).length"
+      "js": "[...document.querySelectorAll('*')].some((el) => Boolean(el?.__vue__?.$q))"
     }
   },
   "vuestorefront": {
@@ -117,7 +117,7 @@
         "<meta name=\"generator\" content=\"Astro v[0-9].[0-9].[0-9]\""
       ],
       "js": [
-        "[...document.querySelectorAll('*')].map(el => [...el?.attributes].some(attr => attr?.name?.includes('data-astro-cid')))?.includes(true)"
+        "[...document.querySelectorAll('*')].some(el => [...el?.attributes].some(attr => attr?.name?.includes('data-astro-cid')))"
       ],
       "script": [
         "/_astro/"

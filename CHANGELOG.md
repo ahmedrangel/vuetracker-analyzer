@@ -1,6 +1,22 @@
 # Changelog
 
 
+## v0.5.7
+
+[compare changes](https://github.com/ahmedrangel/vuetracker-analyzer/compare/v0.5.6...v0.5.7)
+
+### 🚀 Enhancements
+
+- Add getVueVersion tool + cache wildcard DOM queries ([98af307](https://github.com/ahmedrangel/vuetracker-analyzer/commit/98af307))
+
+### 🔥 Performance
+
+- **detectors:** Short-circuit DOM checks ([462da69](https://github.com/ahmedrangel/vuetracker-analyzer/commit/462da69))
+
+### ❤️ Contributors
+
+- Ahmed Rangel ([@ahmedrangel](https://github.com/ahmedrangel))
+
 ## v0.5.6
 
 [compare changes](https://github.com/ahmedrangel/vuetracker-analyzer/compare/v0.5.5...v0.5.6)

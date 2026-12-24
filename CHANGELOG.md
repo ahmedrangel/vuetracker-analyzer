@@ -1,6 +1,18 @@
 # Changelog
 
 
+## v0.5.6
+
+[compare changes](https://github.com/ahmedrangel/vuetracker-analyzer/compare/v0.5.5...v0.5.6)
+
+### 🩹 Fixes
+
+- Close browser pages after analysis and redirects ([1dd622d](https://github.com/ahmedrangel/vuetracker-analyzer/commit/1dd622d))
+
+### ❤️ Contributors
+
+- Ahmed Rangel ([@ahmedrangel](https://github.com/ahmedrangel))
+
 ## v0.5.5
 
 [compare changes](https://github.com/ahmedrangel/vuetracker-analyzer/compare/v0.5.4...v0.5.5)

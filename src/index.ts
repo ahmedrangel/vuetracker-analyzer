@@ -199,13 +199,14 @@ export async function analyze (originalUrl: string, config: BrowserManagerConfig
       }
     }
 
-    await page.close();
     consola.success(`Done analyzing ${originalUrl}`);
     return infos;
   }
   catch (err) {
-    await page.close();
     throw err;
+  }
+  finally {
+    await page.close();
   }
 }
 
@@ -216,9 +217,14 @@ export async function close () {
 export const getRedirection = async (url: string, config: BrowserManagerConfig = {}) => {
   const browserManager = await BrowserManager.setup(config);
   const page = await browserManager.newPage();
-  const response = await page.goto(url, {
-    waitUntil: "commit",
-    timeout: 20000
-  }).catch(() => null);
-  return response?.url() || url;
+  try {
+    const response = await page.goto(url, {
+      waitUntil: "commit",
+      timeout: 20000
+    }).catch(() => null);
+    return response?.url() || url;
+  }
+  finally {
+    await page.close();
+  }
 };
